@@ -23,7 +23,46 @@ I2C_RETRY_DELAY_S = 0.05
 
 # ---- GPIO (Power indication) ----
 PLD_PIN = 6
-GPIO_CHIP = "gpiochip0"  # kernel >= 6.6.45 (per your note)
+GPIO_CHIP_LABEL = "pinctrl-rp1"  # Pi 5 header GPIO, found by label: the chip number
+                                 # (/dev/gpiochipN) changes between kernel versions
+
+
+class InputPin:
+    """One GPIO input for both libgpiod Python APIs:
+    v1 (Raspberry Pi OS Bookworm) and v2 (Trixie)."""
+
+    def __init__(self, pin, label=GPIO_CHIP_LABEL, consumer="PLD"):
+        self.pin = pin
+        if hasattr(gpiod, "request_lines"):                      # libgpiod v2
+            import glob
+            from gpiod.line import Direction
+            path = None
+            for p in sorted(glob.glob("/dev/gpiochip*")):
+                with gpiod.Chip(p) as c:
+                    if c.get_info().label == label:
+                        path = p
+                        break
+            if path is None:
+                raise OSError(f"no GPIO chip labelled {label}")
+            self._req = gpiod.request_lines(
+                path, consumer=consumer,
+                config={pin: gpiod.LineSettings(direction=Direction.INPUT)})
+            self._v2 = True
+        else:                                                    # libgpiod v1
+            chip = gpiod.Chip(label, gpiod.Chip.OPEN_BY_LABEL)
+            self._req = chip.get_line(pin)
+            self._req.request(consumer=consumer, type=gpiod.LINE_REQ_DIR_IN)
+            self._v2 = False
+
+    def get_value(self):
+        if self._v2:
+            from gpiod.line import Value
+            return 1 if self._req.get_value(self.pin) == Value.ACTIVE else 0
+        return self._req.get_value()
+
+    def release(self):
+        self._req.release()
+
 
 def _swap_word(word: int) -> int:
     return struct.unpack("<H", struct.pack(">H", word))[0]
@@ -71,9 +110,7 @@ def charging_status_text(on_external_power: bool, capacity: int | None) -> str:
 
 def main():
     # Setup GPIO
-    chip = gpiod.Chip(GPIO_CHIP)
-    pld_line = chip.get_line(PLD_PIN)
-    pld_line.request(consumer="PLD", type=gpiod.LINE_REQ_DIR_IN)
+    pld_line = InputPin(PLD_PIN)
 
     # Setup I2C
     bus = open_bus()

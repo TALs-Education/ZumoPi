@@ -57,4 +57,4 @@ def update_image(n_intervals):
 
 if __name__ == '__main__':
     # Set host='0.0.0.0' to make the app accessible on your local network
-    app.run_server(port=8500, host='0.0.0.0', debug=False, use_reloader=False)
+    app.run(port=8500, host='0.0.0.0', debug=False, use_reloader=False)

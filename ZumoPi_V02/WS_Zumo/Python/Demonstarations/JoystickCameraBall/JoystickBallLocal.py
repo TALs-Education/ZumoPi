@@ -1,5 +1,7 @@
 #!/usr/bin/python3
 import threading
+import os
+import signal
 import serial
 import time
 import math
@@ -63,7 +65,7 @@ class ZumoApp:
         self.camera_thread.start()   # Start local camera display thread.
         self.transmit_thread.start()
         self.receive_thread.start()
-        self.app.run_server(port=8500, host='0.0.0.0', debug=False, use_reloader=False)
+        self.app.run(port=8500, host='0.0.0.0', debug=False, use_reloader=False)
 
     def transmit_data(self):
         while not self.closing_event.is_set() and self.ser.isOpen:
@@ -213,13 +215,11 @@ class ZumoApp:
         return {}
 
     def stop(self):
-        func = request.environ.get('werkzeug.server.shutdown')
-        if func is None:
-            raise RuntimeError('Not running with the Werkzeug Server')
-        func()
+        # Werkzeug >= 2.1 has no shutdown hook: stop like Ctrl+C (handled in main())
+        os.kill(os.getpid(), signal.SIGINT)
 
 def main():
-    external_stylesheets = ['https://codepen.io/chriddyp/pen/bWLwgP.css']
+    external_stylesheets = []   # stylesheet comes from the local assets/ folder (bWLwgP.css): no internet needed
     serial_port = '/dev/ttyAMA10'
     zumo_app = ZumoApp(serial_port, external_stylesheets)
     try:
