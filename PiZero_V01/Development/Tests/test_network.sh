@@ -98,6 +98,7 @@ printf '#!/bin/sh\n[ ! -f /tmp/pztest/offline ]\n' > $D/bin/curl; chmod +x $D/bi
 printf '#!/bin/sh\nshift; exec "$@"\n' > $D/bin/timeout; chmod +x $D/bin/timeout
 echo 'good pass' | r internet Free-TAU; : | r internet Free-TAU; echo wrongpass | r internet Free-TAU; echo x | r internet Missing; : > $D/offline; echo 'good pass' | r internet Free-TAU; rm $D/offline
 printf '1\ngood pass\n' | r internet; printf '9\nabc\n2\n' | r internet; printf 'r\nq\n' | r internet; : | r internet; : > $D/on_hotspot; printf 'q\n' | r internet; rm $D/on_hotspot; ls $D/active
+r on MyPi MyPassword >/dev/null; r default; grep -E '^(ssid|psk)=' $D/profile; cat /etc/pizero-net.conf; ls $D/inet
 r status
 r off; ls /etc/NetworkManager/dnsmasq-shared.d
 ls /usr/local/sbin /etc/systemd/system/pizero-net.service /etc/pizero-net.conf 2>&1
