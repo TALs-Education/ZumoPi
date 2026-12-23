@@ -6,6 +6,7 @@ These scripts test the [WS_PiZero](https://github.com/TALs-Education/WS_PiZero) 
 |---|---|---|
 | `test_network.sh` | `system/setup_pizero.sh`: hotspot, USB, start check, joining Wi-Fi | No, it works on copies with stand-in commands |
 | `test_restore.sh` | `restore.sh`: first install, reset, no internet | No, it uses a temporary home folder |
+| `test_update.sh` | `restore.sh --update`: newest version, student files kept, no internet | No, it uses a temporary home folder |
 | `test_examples.sh` | Photo, live view and image processing with the camera | Deletes its own pictures |
 | `test_capture.sh` | High-resolution capture during the live view | Deletes its own pictures |
 
@@ -27,6 +28,8 @@ scp -r ..\..\..\..\WS_PiZero pi@10.12.194.1:/tmp/rstest/repo
 scp test_restore.sh pi@10.12.194.1:/tmp/
 ssh pi@10.12.194.1 "rm -rf /tmp/rstest/repo/.git; bash /tmp/test_restore.sh"
 ```
+
+For `test_update.sh`, use the same steps with that file name.
 
 ## Camera examples
 
