@@ -8,7 +8,7 @@ char report[80];
 
 void setup()
 {
-  Serial.begin(9600);
+  Serial.begin(115200);
   // Uncomment and adjust any configuration if needed:
   // encoders.flipEncoders(true);
   // motors.flipLeftMotor(true);
