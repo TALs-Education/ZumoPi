@@ -58,8 +58,10 @@ Upload `MultiClient/MultiClient.ino` to one or more boards and run `python multi
 |---|---|
 | 30 simulated clients over the USB cable, 20 packets per second each | 6600 UDP packets, none lost; 300 TCP commands, none wrong |
 | 5 clients on one Nano ESP32 over Wi-Fi | None lost; UDP median 2.5 to 7 ms, TCP 4 to 13 ms |
+| 5 clients on a Nano ESP32 and 1 on a Nano RP2040 Connect, 75 s | None lost, none wrong; UDP median 6 ms (ESP32) and 22 ms (Connect) |
 
 ## Open
 
-- **Nano RP2040 Connect:** with the `rp2040:rp2040` board package and WiFiNINA 2.1.1, `MultiClient` joined the Wi-Fi, sent no data and froze until reset. The cause is not known.
-- Several boards at the same time, and larger distances, are not tested yet.
+- **Use `arduino:mbed_nano` for the Nano RP2040 Connect.** With the `rp2040:rp2040` package and WiFiNINA 2.1.1, `MultiClient` froze a few seconds after each start, and the 1200 baud touch no longer worked. The cause is not known. With `arduino:mbed_nano` 4.6.0 it runs.
+- `WifiLab` is measured only with the Nano ESP32.
+- Larger distances, and more than two boards, are not tested yet.

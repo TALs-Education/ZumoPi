@@ -52,14 +52,10 @@ void connectWiFi() {
 void handleUdp(NanoClient &c) {
   if (micros() - c.sentTime >= PERIOD_US) {
     c.number++;
-    int value = analogRead(A0);
+    String packet = String(c.number) + ',' + analogRead(A0) + ',' + String(c.roundTrip, 2);
     c.sentTime = micros();
     c.udp.beginPacket(PI_ADDRESS, UDP_PORT);
-    c.udp.print(c.number);
-    c.udp.print(',');
-    c.udp.print(value);
-    c.udp.print(',');
-    c.udp.print(c.roundTrip, 2);
+    c.udp.print(packet);
     c.udp.endPacket();
   }
   if (c.udp.parsePacket() > 0) {
